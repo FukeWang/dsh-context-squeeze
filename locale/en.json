@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Context squeeze",
+    "description": "Compresses each aged conversation turn into a structured summary written by this plugin's own prompt, keeps the newest turns verbatim, and gives the agent an expand_context tool to read the original back on demand. The full transcript stays in the session log and in the UI.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
