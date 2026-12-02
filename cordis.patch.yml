@@ -1,0 +1,11 @@
+- insert:
+    - id: context-squeeze
+      name: 'dsh-context-squeeze'
+      config:
+        retainTurns: 2
+        maxRegionChars: 60000
+        minRegionChars: 1200
+        maxSummaryTokens: 1200
+        expandChars: 8000
+        expandMaxChars: 24000
+        timeoutMs: 180000
