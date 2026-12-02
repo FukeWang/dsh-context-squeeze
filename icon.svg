@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Context squeeze">
+  <rect x="2" y="2" width="32" height="32" rx="9" fill="#4338CA"/>
+  <rect x="2" y="2" width="32" height="32" rx="9" fill="none" stroke="#1E1B4B" stroke-opacity="0.45" stroke-width="1.5"/>
+  <g fill="#E0E7FF">
+    <rect x="10" y="7.4" width="16" height="2.2" rx="1.1" opacity="0.9"/>
+    <rect x="10" y="26.4" width="16" height="2.2" rx="1.1" opacity="0.9"/>
+  </g>
+  <g fill="#FBBF24">
+    <path d="M11.6 11.4h12.8L18 16.6l-6.4-5.2Z"/>
+    <path d="M11.6 24.6h12.8L18 19.4l-6.4 5.2Z"/>
+  </g>
+  <rect x="10" y="17.2" width="16" height="1.6" rx="0.8" fill="#A5B4FC"/>
+</svg>
