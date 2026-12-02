@@ -1,0 +1,46 @@
+{
+  "name": "dsh-context-squeeze",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Compresses aged conversation turns into structured summaries, keeps recent turns verbatim, and lets the agent expand any summary back to the original log on demand.",
+  "exports": {
+    ".": "./index.js",
+    "./squeeze": "./squeeze.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "squeeze.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "LICENSE",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT",
+  "author": "FuKeWang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FuKeWang/dsh-context-squeeze.git"
+  },
+  "homepage": "https://github.com/FuKeWang/dsh-context-squeeze#readme",
+  "bugs": {
+    "url": "https://github.com/FuKeWang/dsh-context-squeeze/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "context",
+    "compaction",
+    "tokens",
+    "cost"
+  ]
+}
