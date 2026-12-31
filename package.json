@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-squeeze",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Compresses aged conversation turns into structured summaries, keeps recent turns verbatim, and lets the agent expand any summary back to the original log on demand.",
   "exports": {
@@ -42,5 +42,8 @@
     "compaction",
     "tokens",
     "cost"
-  ]
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
 }

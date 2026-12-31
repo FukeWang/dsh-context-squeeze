@@ -5,7 +5,7 @@
         retainTurns: 2
         maxRegionChars: 60000
         minRegionChars: 1200
-        maxSummaryTokens: 1200
+        maxSummaryTokens: null
         expandChars: 8000
         expandMaxChars: 24000
         timeoutMs: 180000

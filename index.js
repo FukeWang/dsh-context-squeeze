@@ -47,8 +47,8 @@ const DEFAULTS = {
   maxRegionChars: 60000,
   /** Smallest span worth one summarization call. */
   minRegionChars: 1200,
-  /** Output cap for the summarizer. */
-  maxSummaryTokens: 1200,
+  /** Hard output cap for the summarizer; null means uncapped (adapter/model default applies). */
+  maxSummaryTokens: null,
   /** Per-message cap while rendering the summarized span. */
   messageChars: 4000,
   /** Default expansion budget for one tool call. */
@@ -85,7 +85,9 @@ function summaryInstruction(maxTokens) {
     '- 逐字保留：文件路径、命令行、函数与变量名、错误原文、数字、版本号、标识符。',
     '- 如果片段里出现 <context-squeeze> 旧摘要，把它合并进来：保留仍成立的事实，丢弃过时内容，避免重复。',
     '- 不要提到“压缩/摘要这件事”，不要输出任何元信息，只输出检查点正文。',
-    `- 总长度控制在约 ${maxTokens} token 以内。`,
+    maxTokens === null
+      ? '- 总长度以约 1500～2500 token 为宜，信息完整优先于字数；写不下时可以超过这个参考值，不要截断条目。'
+      : `- 总长度控制在约 ${maxTokens} token 以内。`,
   ].join('\n')
 }
 
@@ -102,7 +104,12 @@ function resolveOptions(config) {
     retainTurns: number('retainTurns', 1, 50),
     maxRegionChars: number('maxRegionChars', 1000, 1000000),
     minRegionChars: number('minRegionChars', 0, 1000000),
-    maxSummaryTokens: number('maxSummaryTokens', 128, 16000),
+    maxSummaryTokens: (() => {
+      const value = source.maxSummaryTokens
+      if (value === null || value === 0 || value === 'unlimited') return null
+      if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULTS.maxSummaryTokens
+      return Math.min(262144, Math.max(128, Math.floor(value)))
+    })(),
     messageChars: number('messageChars', 0, 200000),
     expandChars: number('expandChars', 500, 200000),
     expandMaxChars: number('expandMaxChars', 500, 400000),
@@ -186,7 +193,7 @@ async function summarizeSpan(ctx, agent, options, plan, signal) {
       ],
     }],
     system: SUMMARIZER_SYSTEM,
-    maxTokens: options.maxSummaryTokens,
+    ...(options.maxSummaryTokens === null ? {} : { maxTokens: options.maxSummaryTokens }),
     sessionId: session.id,
     purpose: 'context-squeeze',
     signal,
@@ -211,10 +218,12 @@ async function summarizeSpan(ctx, agent, options, plan, signal) {
     }
   }
   if (finish === 'error' || finish === 'aborted') throw new Error(`摘要调用失败（${finish}）`)
-  if (finish === 'max-tokens') throw new Error('摘要被输出上限截断，未采纳')
   const trimmed = text.trim()
   if (trimmed.length === 0) throw new Error('摘要调用没有返回文本')
-  return { text: trimmed, provider, model, usage }
+  if (finish === 'max-tokens') {
+    console.warn(`[context-squeeze] summary hit provider max-tokens in session ${session.id}; keeping non-empty text (${trimmed.length} chars)`)
+  }
+  return { text: trimmed, provider, model, usage, finish }
 }
 
 /**
@@ -242,7 +251,7 @@ function commitSqueeze(session, options, plan, summary, shadowedTokens) {
       shadowedTokenCount: shadowedTokens,
       provider: summary.provider,
       model: summary.model,
-      maxTokens: options.maxSummaryTokens,
+      ...(options.maxSummaryTokens === null ? {} : { maxTokens: options.maxSummaryTokens }),
       ...summary.usage === undefined ? {} : { usage: summary.usage },
     })
     const message = {
@@ -290,6 +299,7 @@ async function commitWhenIdle(ctx, agent, options, plan, summary, shadowedTokens
           `context-squeeze: squeezed turns ${plan.firstTurn}-${plan.lastTurn} `
           + `(${plan.seqs.length} nodes, ~${shadowedTokens} tokens) in session ${agent.id}`,
         )
+        console.log(`[context-squeeze] squeezed session ${agent.id} turns ${plan.firstTurn}-${plan.lastTurn} (${plan.seqs.length} nodes, ~${shadowedTokens} est tokens, ${summary.text.length} summary chars, finish=${summary.finish ?? 'stop'})`)
         return true
       })
     } catch (error) {
@@ -355,6 +365,7 @@ function schedule(ctx, agent, options) {
     try {
       await squeezeOnce(ctx, agent, options, state)
     } catch (error) {
+      console.warn(`[context-squeeze] summarization failed for session ${agent.id}: ${failureMessage(error)}`)
       ctx.logger.warn(`context-squeeze: session ${agent.id}: ${failureMessage(error)}`)
     } finally {
       state.running = false
@@ -528,4 +539,5 @@ export function apply(ctx, config) {
     if (agent === undefined) return
     schedule(ctx, agent, options)
   }), 'context-squeeze: turn/end trigger')
+  console.log(`[context-squeeze] active: maxSummaryTokens=${options.maxSummaryTokens === null ? 'uncapped' : options.maxSummaryTokens}, retainTurns=${options.retainTurns}, maxRegionChars=${options.maxRegionChars}`)
 }

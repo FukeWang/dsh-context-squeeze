@@ -35,11 +35,13 @@ Configure the `context-squeeze` row in `cordis.patch.yml`:
 | `retainTurns` | `2` | Newest completed turns kept verbatim. |
 | `maxRegionChars` | `60000` | Input cap for one squeeze. |
 | `minRegionChars` | `1200` | Skip smaller spans. |
-| `maxSummaryTokens` | `1200` | Summary output cap. |
+| `maxSummaryTokens` | `null` | Hard summary output cap. `null` (also `0` or `'unlimited'`) means uncapped by the plugin and uses the route/model default output limit. A positive integer sets a hard cap, clamped to `[128, 262144]`. |
 | `messageChars` | `4000` | Per-message cap while rendering the span. |
 | `expandChars` | `8000` | Default expansion budget. |
 | `expandMaxChars` | `24000` | Hard expansion cap. |
 | `timeoutMs` | `180000` | Summarizer timeout. |
+
+With `maxSummaryTokens` left at `null` (the default), the summarizer prompt suggests a soft target of roughly 1500–2500 tokens and explicitly allows exceeding it when needed for completeness. A summarizer response that ends with `max-tokens` is still committed if its text is non-empty (logged as a warning on stderr); only empty output or an `error`/`aborted` finish is discarded. Uncapped summaries omit `maxTokens` in their `compaction/summary` record. Startup, committed squeezes, and failures are logged directly to the host process stdout/stderr.
 
 ## Install
 
